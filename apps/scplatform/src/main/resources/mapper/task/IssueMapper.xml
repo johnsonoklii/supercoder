@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.task.infrastructure.mapper.IssueMapper">
+  <insert id="insertCoordinationRoom">
+    insert into coordination_rooms(issue_id,workspace_id,revision,published_revision) values(#{issueId},#{workspaceId},0,0)
+  </insert>
+  <select id="countOpenCoordinationLinks" resultType="long">
+    select count(*) from coordination_links link join issues root on root.id=link.root_id
+    where (link.root_id=#{issueId} or link.child_id=#{issueId})
+      and link.state in ('PENDING','ACCEPTED') and root.archived=false and root.status!='DONE'
+  </select>
+  <select id="countUnalignedCoordinationLinks" resultType="long">
+    select count(*) from coordination_links link join coordination_rooms room on room.issue_id=link.root_id
+    join issues root on root.id=link.root_id
+    where link.child_id=#{issueId} and link.state='ACCEPTED'
+      and (room.published_revision=0 or link.adopted_revision!=room.published_revision or root.status='DONE' or root.archived=true)
+  </select>
+  <select id="findPersonal" resultType="top.supercoder.scplatform.task.domain.PersonalTask">
+    select i.id, i.project_id, p.name as project_name, p.project_key, i.number,
+      i.title, i.status, i.assignee_id,
+      case when owner_member.user_id is not null then owner.display_name else null end as assignee_name,
+      i.parent_id, parent.number as parent_number, parent.title as parent_title, i.updated_at
+    from issues i
+    join projects p on p.id = i.project_id
+    join workspace_members wm on wm.workspace_id = p.workspace_id and wm.user_id = #{userId}
+    join project_members pm on pm.project_id = p.id and pm.user_id = #{userId}
+    join issue_members im on im.root_issue_id = coalesce(i.parent_id, i.id) and im.user_id = #{userId}
+    left join issues parent on parent.id = i.parent_id and parent.project_id = p.id
+    left join app_users owner on owner.id = i.assignee_id
+    left join project_members owner_member on owner_member.project_id = p.id and owner_member.user_id = i.assignee_id
+    where p.workspace_id = #{workspaceId} and p.archived = false and i.archived = false
+      and (i.parent_id is null or parent.archived = false)
+    <if test="query.view().name() == 'ASSIGNED'">and i.assignee_id = #{userId}</if>
+    <choose>
+      <when test="query.filter().name() == 'ACTIVE'">and i.status != 'DONE'</when>
+      <when test="query.filter().name() != 'ALL'">and i.status = #{query.filter}</when>
+    </choose>
+    <if test="query.projectId() != null">and p.id = #{query.projectId}</if>
+    <if test="query.search() != ''">
+      and (position(lower(#{query.search}) in lower(i.title)) &gt; 0
+        or position(lower(#{query.search}) in lower(p.name)) &gt; 0
+        or position(lower(#{query.search}) in lower(concat(p.project_key, '-', cast(i.number as varchar)))) &gt; 0)
+    </if>
+    order by i.updated_at desc, i.id desc
+    limit 51 offset #{query.offset}
+  </select>
+  <update id="archiveDetails">update issues set archived_by=#{userId},archived_at=#{timestamp},archive_reason=#{reason} where id=#{id}</update>
+  <update id="restore">update issues set archived=false,assignee_id=#{assigneeId},updated_at=#{timestamp},version=version+1 where id=#{id}</update>
+  <select id="findVisible" resultType="top.supercoder.scplatform.task.infrastructure.data.IssueDO">
+    select i.* from issues i
+    where i.project_id = #{projectId} and i.archived = false
+    <if test="!projectAdmin or scope.name() == 'PARTICIPATING'">
+      and exists (select 1 from issue_members m
+        where m.root_issue_id = coalesce(i.parent_id, i.id) and m.user_id = #{userId})
+    </if>
+    <if test="scope.name() == 'ASSIGNED'">
+      and (i.assignee_id = #{userId} or
+        (i.parent_id is null and exists (select 1 from issues child
+          where child.parent_id = i.id and child.archived = false and child.assignee_id = #{userId})))
+    </if>
+    order by i.number
+  </select>
+  <select id="countFamilyAssignments" resultType="long">
+    select count(*) from issues where (id = #{rootIssueId} or parent_id = #{rootIssueId})
+      and archived = false and assignee_id = #{userId}
+  </select>
+  <update id="incrementProjectCounter">
+    update projects set issue_counter = issue_counter + 1 where id = #{projectId}
+  </update>
+  <select id="selectProjectCounter" resultType="long">
+    select issue_counter from projects where id = #{projectId}
+  </select>
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.git.infrastructure.mapper.GitBranchMapper">
+  <select id="pending" resultType="string">
+    select issue_id from issue_git_branches
+    where state='PENDING' or (state='CREATING' and lease_until &lt; #{now})
+    order by updated_at,issue_id limit 5
+  </select>
+  <update id="claim">
+    update issue_git_branches set state='CREATING',attempt_id=#{attemptId},lease_until=#{leaseUntil},updated_at=#{timestamp}
+    where issue_id=#{issueId} and (state='PENDING' or (state='CREATING' and lease_until &lt; #{now}))
+  </update>
+  <select id="countExecutable" resultType="long">
+    select count(*) from issues i join projects p on p.id=i.project_id
+    join workspace_members wm on wm.workspace_id=p.workspace_id and wm.user_id=#{userId}
+    join project_members pm on pm.project_id=p.id and pm.user_id=#{userId}
+    left join issues parent on parent.id=i.parent_id
+    where i.id=#{issueId} and i.archived=false and p.archived=false
+      and (i.parent_id is null or parent.archived=false)
+      and (pm.role='ADMIN' or exists (select 1 from issue_members im
+        where im.root_issue_id=coalesce(i.parent_id,i.id) and im.user_id=#{userId}))
+  </select>
+</mapper>

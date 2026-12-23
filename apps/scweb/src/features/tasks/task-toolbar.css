@@ -1,0 +1,251 @@
+.workbench-shell .project-tasks-page.task-overview-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+.task-overview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.task-overview-toolbar h1 {
+  min-width: 0;
+  max-width: 190px;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+.task-toolbar-scope {
+  width: 114px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+  padding: 6px 8px;
+  flex-shrink: 0;
+}
+.task-toolbar-scope:hover {
+  background: var(--hover);
+}
+.task-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.task-toolbar-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 178px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+}
+.task-toolbar-search input {
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-size: 13px;
+  min-width: 0;
+}
+.task-toolbar-search > svg {
+  flex-shrink: 0;
+}
+.task-overview-toolbar .task-view-switch {
+  padding: 2px;
+  border-color: transparent;
+}
+.task-toolbar-create {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.task-toolbar-menu {
+  position: relative;
+}
+.task-toolbar-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  list-style: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted);
+  position: relative;
+}
+.task-toolbar-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.task-toolbar-menu > summary:hover,
+.task-toolbar-menu[open] > summary {
+  background: var(--hover);
+  color: var(--ink);
+}
+.task-toolbar-menu .has-filter {
+  color: var(--accent);
+}
+.task-toolbar-menu summary > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.task-toolbar-popover {
+  position: absolute;
+  z-index: 35;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 190px;
+  width: max-content;
+  max-width: calc(100vw - 84px);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px #0005;
+}
+.task-filter-menu .task-toolbar-popover {
+  width: 230px;
+  padding: 14px;
+}
+.task-toolbar-popover > a,
+.task-toolbar-mobile-views > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 35px;
+  padding: 7px 9px;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.task-toolbar-popover > a:hover {
+  background: var(--hover);
+}
+.task-toolbar-filter-field,
+.task-toolbar-mobile-search {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.task-toolbar-filter-field select,
+.task-toolbar-mobile-search input {
+  font-size: 13px;
+}
+.task-toolbar-clear {
+  font-size: 12px;
+  margin-top: 12px;
+  width: 100%;
+}
+.task-toolbar-mobile-search {
+  display: none;
+  margin-bottom: 14px;
+}
+.task-toolbar-mobile-views {
+  display: none;
+}
+.task-toolbar-member-more {
+  display: none;
+}
+.task-overview-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 20px 14px;
+}
+.task-overview-body > .task-board {
+  border-top: 0;
+  padding-top: 2px;
+}
+.task-overview-body > .project-task-table {
+  flex-shrink: 0;
+  margin-top: 16px;
+}
+.task-overview-page > .error {
+  margin: 12px 20px;
+  flex-shrink: 0;
+}
+@media (max-width: 1250px) {
+  .task-toolbar-search {
+    display: none;
+  }
+  .task-toolbar-mobile-search {
+    display: flex;
+  }
+  .task-overview-toolbar h1 {
+    max-width: 150px;
+  }
+}
+@media (max-width: 680px) {
+  .task-overview-toolbar {
+    height: 52px;
+    min-height: 52px;
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .task-overview-toolbar h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .task-overview-toolbar .task-toolbar-view {
+    display: none;
+  }
+  .task-toolbar-mobile-views {
+    display: flex;
+    flex-direction: column;
+  }
+  .task-toolbar-mobile-views > button {
+    border: 0;
+    width: 100%;
+    background: transparent;
+    justify-content: flex-start;
+  }
+  .task-toolbar-mobile-views > button[aria-pressed="true"] {
+    background: var(--selected);
+  }
+  .task-toolbar-member-more {
+    display: block;
+  }
+  .task-toolbar-actions {
+    gap: 4px;
+  }
+  .task-toolbar-create {
+    width: 32px;
+    padding: 5px;
+  }
+  .task-toolbar-create > span {
+    display: none;
+  }
+  .task-toolbar-scope {
+    width: 102px;
+  }
+  .task-overview-body {
+    padding-inline: 12px;
+  }
+}

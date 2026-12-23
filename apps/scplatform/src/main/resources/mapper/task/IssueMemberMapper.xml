@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.task.infrastructure.mapper.IssueMemberMapper">
+  <select id="countMember" resultType="long">
+    select count(*) from issue_members where root_issue_id = #{rootIssueId} and user_id = #{userId}
+  </select>
+  <delete id="deleteMember">
+    delete from issue_members where root_issue_id = #{rootIssueId} and user_id = #{userId}
+  </delete>
+  <select id="findMembers" resultType="top.supercoder.scplatform.task.domain.TaskRepository$TaskMember">
+    select u.id, u.email, u.display_name
+    from issue_members m join app_users u on u.id = m.user_id
+    where m.root_issue_id = #{rootIssueId} order by m.created_at, u.display_name, u.id
+  </select>
+</mapper>

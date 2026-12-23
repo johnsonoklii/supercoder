@@ -1,0 +1,73 @@
+.personal-view-heading {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  min-width: 0;
+}
+.personal-view-heading.is-selected {
+  background: var(--surface);
+  color: var(--ink);
+}
+.personal-view-heading:hover {
+  background: var(--hover);
+}
+.personal-view-heading > a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 7px 7px 3px;
+  min-height: 36px;
+  font-size: 14px;
+  color: var(--secondary);
+}
+.personal-view-heading > a.active {
+  color: var(--ink);
+}
+.personal-view-toggle.icon {
+  width: 22px;
+  min-height: 28px;
+  margin-left: 3px;
+  color: var(--muted);
+}
+.personal-view-tasks {
+  margin: 4px 0 7px 14px;
+  padding-left: 5px;
+  border-left: 1px solid var(--line);
+  max-height: 290px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.personal-view-tasks .task-tree-link {
+  gap: 6px;
+}
+.personal-view-tasks .task-tree-link > span {
+  flex: 1;
+}
+.personal-view-tasks .task-tree-link small {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+.personal-view-tasks .error {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.personal-view-more {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.personal-view-loading-icon {
+  animation: personal-view-loading 1s linear infinite;
+}
+@keyframes personal-view-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal-view-loading-icon {
+    animation: none;
+  }
+}

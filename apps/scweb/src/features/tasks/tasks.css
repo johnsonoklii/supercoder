@@ -1,0 +1,86 @@
+.task-scope-navigation {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.task-scope-navigation button {
+  min-height: 42px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 14px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.task-scope-navigation button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+
+.task-members-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-members-heading h3 {
+  margin: 0;
+}
+
+.task-members-heading button {
+  font-size: 12px;
+  min-height: 30px;
+}
+
+.task-members-heading + .participant-list {
+  margin-top: 12px;
+}
+
+.task-members-inherited {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.task-members-inherited a {
+  color: var(--accent);
+  margin-inline: 3px;
+}
+
+.task-members-dialog {
+  padding: 22px 24px 24px;
+}
+
+.task-members-list {
+  max-height: 290px;
+  overflow-y: auto;
+  margin-bottom: 24px;
+}
+
+.task-member-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+}
+
+.task-member-row > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-member-row strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.task-member-row small {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}

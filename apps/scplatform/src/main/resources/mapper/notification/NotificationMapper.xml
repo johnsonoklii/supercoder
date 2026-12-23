@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.notification.infrastructure.mapper.NotificationMapper">
+  <sql id="canSee">
+    (wm.user_id is not null and
+      ((p.id is null and wm.role='ADMIN') or (pm.user_id is not null and
+        (pm.role='ADMIN' or (not p.archived and
+          (i.id is null or (not i.archived and not coalesce(root.archived,false) and im.user_id is not null)))))))
+  </sql>
+  <select id="views" resultType="top.supercoder.scplatform.notification.domain.NotificationRepository$View">
+    select n.id,n.kind,n.read_at,n.created_at,
+      case when <include refid="canSee"/> then actor.display_name else null end as actor_name,
+      case when <include refid="canSee"/> then coalesce(i.title,p.name,w.name) else '资源不可访问' end as title,
+      case when <include refid="canSee"/> then substring(coalesce(msg.body,a.detail,''),1,200) else '' end as excerpt,
+      case when <include refid="canSee"/> then w.id else null end as workspace_id,
+      case when <include refid="canSee"/> then w.name else null end as workspace_name,
+      case when <include refid="canSee"/> then p.id else null end as project_id,
+      case when <include refid="canSee"/> then p.name else null end as project_name,
+      case when <include refid="canSee"/> then i.id else null end as issue_id,
+      case when <include refid="canSee"/> then n.message_id else null end as message_id,
+      <include refid="canSee"/> as accessible,
+      (<include refid="canSee"/> and (coalesce(i.archived,false) or coalesce(root.archived,false) or coalesce(p.archived,false))) as archived
+    from notifications n left join activity_records a on a.id=n.activity_id
+    left join task_messages msg on msg.id=n.message_id
+    left join issues i on i.id=coalesce(a.issue_id,msg.issue_id)
+    left join issues root on root.id=i.parent_id
+    left join projects p on p.id=coalesce(a.project_id,i.project_id)
+    left join workspaces w on w.id=coalesce(a.workspace_id,p.workspace_id)
+    left join app_users actor on actor.id=coalesce(a.actor_id,msg.author_id)
+    left join workspace_members wm on wm.workspace_id=w.id and wm.user_id=#{userId}
+    left join project_members pm on pm.project_id=p.id and pm.user_id=#{userId}
+    left join issue_members im on im.root_issue_id=coalesce(i.parent_id,i.id) and im.user_id=#{userId}
+    where n.recipient_id=#{userId}
+    <if test="before > 0">and n.id &lt; #{before}</if>
+    <if test="unread">and n.read_at is null</if>
+    <if test="kind != null and kind != ''">and n.kind=#{kind}</if>
+    order by n.id desc limit #{limit}
+  </select>
+  <select id="latestId" resultType="long">select coalesce(max(id),0) from notifications where recipient_id=#{userId}</select>
+  <select id="mentions" resultType="string">select user_id from message_mentions where message_id=#{messageId} order by user_id</select>
+  <insert id="addMention">insert into message_mentions(message_id,user_id) values(#{messageId},#{userId})</insert>
+  <select id="lockUser" resultType="string">select id from app_users where id=#{userId} for update</select>
+  <select id="messageBelongs" resultType="long">select count(*) from task_messages where issue_id=#{issueId} and id=#{messageId}</select>
+  <update id="advanceRead">
+    update task_read_positions set last_message_id=case when last_message_id &lt; #{messageId} then #{messageId} else last_message_id end
+    where user_id=#{userId} and issue_id=#{issueId}
+  </update>
+  <insert id="insertRead">insert into task_read_positions(user_id,issue_id,last_message_id) values(#{userId},#{issueId},#{messageId})</insert>
+  <select id="unreadTasks" resultType="top.supercoder.scplatform.notification.domain.NotificationRepository$UnreadTask">
+    select i.id as issue_id,max(msg.id) as last_message_id,
+      sum(case when msg.author_id &lt;&gt; #{userId} and msg.id &gt; coalesce(r.last_message_id,0) then 1 else 0 end) as unread_count
+    from issues i join projects p on p.id=i.project_id
+    join workspace_members wm on wm.workspace_id=p.workspace_id and wm.user_id=#{userId}
+    join project_members pm on pm.project_id=p.id and pm.user_id=#{userId}
+    join issue_members im on im.root_issue_id=coalesce(i.parent_id,i.id) and im.user_id=#{userId}
+    join task_messages msg on msg.issue_id=i.id
+    left join task_read_positions r on r.issue_id=i.id and r.user_id=#{userId}
+    where p.id=#{projectId} and p.archived=false and i.archived=false
+    group by i.id,r.last_message_id
+    order by i.id
+  </select>
+</mapper>

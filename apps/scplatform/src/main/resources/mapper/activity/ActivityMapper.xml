@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.activity.infrastructure.mapper.ActivityMapper">
+  <sql id="issueResource">
+    select p.workspace_id, i.project_id, i.id as issue_id, i.title,
+      p.name as project_name, w.name as workspace_name, i.parent_id,
+      (i.archived or coalesce(root.archived,false)) as archived, p.archived as project_archived,
+      (wm.user_id is not null and pm.user_id is not null and
+        (pm.role='ADMIN' or (not p.archived and not i.archived and not coalesce(root.archived,false)
+          and im.user_id is not null))) as readable,
+      (wm.user_id is not null and coalesce(pm.role='ADMIN',false)) as admin, i.version,
+      i.archived_by, i.archived_at, i.archive_reason,
+      (select u.display_name from app_users u where u.id=i.archived_by) as archived_by_name
+    from issues i join projects p on p.id=i.project_id join workspaces w on w.id=p.workspace_id
+    left join issues root on root.id=i.parent_id
+    left join workspace_members wm on wm.workspace_id=w.id and wm.user_id=#{userId}
+    left join project_members pm on pm.project_id=p.id and pm.user_id=#{userId}
+    left join issue_members im on im.root_issue_id=coalesce(i.parent_id,i.id) and im.user_id=#{userId}
+  </sql>
+  <sql id="projectResource">
+    select p.workspace_id, p.id as project_id, cast(null as varchar) as issue_id, p.name as title,
+      p.name as project_name, w.name as workspace_name, cast(null as varchar) as parent_id,
+      p.archived, p.archived as project_archived,
+      (wm.user_id is not null and pm.user_id is not null and (not p.archived or pm.role='ADMIN')) as readable,
+      (wm.user_id is not null and coalesce(pm.role='ADMIN',false)) as admin, p.archive_version as version,
+      p.archived_by,p.archived_at,p.archive_reason,
+      (select u.display_name from app_users u where u.id=p.archived_by) as archived_by_name
+    from projects p join workspaces w on w.id=p.workspace_id
+    left join workspace_members wm on wm.workspace_id=w.id and wm.user_id=#{userId}
+    left join project_members pm on pm.project_id=p.id and pm.user_id=#{userId}
+  </sql>
+  <select id="resource" resultType="top.supercoder.scplatform.activity.domain.Activity$Resource">
+    <choose>
+      <when test="kind.name() == 'ISSUE'"><include refid="issueResource"/> where i.id=#{id}</when>
+      <when test="kind.name() == 'PROJECT'"><include refid="projectResource"/> where p.id=#{id}</when>
+      <otherwise>
+        select w.id as workspace_id,cast(null as varchar) as project_id,cast(null as varchar) as issue_id,
+          w.name as title,cast(null as varchar) as project_name,w.name as workspace_name,
+          cast(null as varchar) as parent_id,false as archived,false as project_archived,
+          coalesce(m.role='ADMIN',false) as readable,coalesce(m.role='ADMIN',false) as admin,cast(0 as bigint) as version,
+          cast(null as varchar) as archived_by,cast(null as varchar) as archived_at,cast(null as varchar) as archive_reason,cast(null as varchar) as archived_by_name
+        from workspaces w left join workspace_members m on m.workspace_id=w.id and m.user_id=#{userId} where w.id=#{id}
+      </otherwise>
+    </choose>
+  </select>
+  <select id="history" resultType="top.supercoder.scplatform.activity.infrastructure.data.ActivityDO">
+    select a.*,u.display_name as actor_name,coalesce(subject.display_name,a.subject_id) as subject_name
+    from activity_records a join app_users u on u.id=a.actor_id
+    left join app_users subject on subject.id=a.subject_id
+    <choose>
+      <when test="kind.name() == 'ISSUE'">where a.issue_id=#{id}</when>
+      <when test="kind.name() == 'PROJECT'">where a.project_id=#{id} and a.issue_id is null</when>
+      <otherwise>where a.workspace_id=#{id} and a.project_id is null and a.issue_id is null</otherwise>
+    </choose>
+    <if test="before > 0">and a.id &lt; #{before}</if>
+    order by a.id desc limit #{limit}
+  </select>
+  <select id="archives" resultType="top.supercoder.scplatform.activity.domain.Activity$Resource">
+    <choose>
+      <when test="kind.name() == 'ISSUE'">
+        <include refid="issueResource"/> where i.project_id=#{parentId} and i.archived=true
+        and wm.user_id is not null and pm.role='ADMIN'
+        order by i.number desc limit #{limit} offset #{before}
+      </when>
+      <otherwise>
+        <include refid="projectResource"/> where p.workspace_id=#{parentId} and p.archived=true
+        and wm.user_id is not null and pm.role='ADMIN'
+        order by p.created_at desc,p.id desc limit #{limit} offset #{before}
+      </otherwise>
+    </choose>
+  </select>
+</mapper>

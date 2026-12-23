@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.coordination.infrastructure.mapper.RoomMapper">
+  <sql id="rootReader">
+    exists (select 1 from project_members pm where pm.project_id=root.project_id and pm.user_id=#{userId}
+      and (pm.role='ADMIN' or exists (select 1 from issue_members im where im.root_issue_id=root.id and im.user_id=#{userId})))
+  </sql>
+  <sql id="linkReader">
+    exists (select 1 from coordination_links link join projects target on target.id=link.target_project_id
+      join project_members pm on pm.project_id=target.id and pm.user_id=#{userId}
+      left join issues child on child.id=link.child_id
+      where link.root_id=root.id and link.owner_id=#{userId} and target.archived=false
+        and (link.state='ACCEPTED' and child.archived=false and child.assignee_id=link.owner_id
+          and exists (select 1 from issue_members im where im.root_issue_id=child.id and im.user_id=#{userId})))
+  </sql>
+  <sql id="reader">(<include refid="rootReader"/> or <include refid="linkReader"/>)</sql>
+  <select id="countReaders" resultType="long">
+    select count(*) from coordination_rooms room join issues root on root.id=room.issue_id
+    join projects p on p.id=root.project_id
+    join workspace_members wm on wm.workspace_id=room.workspace_id and wm.user_id=#{userId}
+    where root.id=#{rootId} and root.kind='COORDINATION' and root.archived=false and p.archived=false and <include refid="reader"/>
+  </select>
+  <select id="rooms" resultType="top.supercoder.scplatform.coordination.domain.Coordination$Summary">
+    select root.id,room.workspace_id,p.name as project_name,p.project_key,root.number,root.title,root.status,room.published_revision
+    from coordination_rooms room join issues root on root.id=room.issue_id join projects p on p.id=root.project_id
+    join workspace_members wm on wm.workspace_id=room.workspace_id and wm.user_id=#{userId}
+    where room.workspace_id=#{workspaceId} and root.archived=false and p.archived=false and <include refid="reader"/>
+    order by root.updated_at desc,root.id limit 100
+  </select>
+  <select id="target" resultType="top.supercoder.scplatform.coordination.domain.Coordination$Target">
+    select p.id,p.name,p.project_key,u.id as owner_id from projects p
+    join project_members pm on pm.project_id=p.id
+    join app_users u on u.id=pm.user_id
+    join workspace_members wm on wm.workspace_id=p.workspace_id and wm.user_id=u.id
+    where p.workspace_id=#{workspaceId} and p.project_key=#{projectKey} and lower(u.email)=lower(#{ownerEmail}) and p.archived=false
+  </select>
+  <select id="invitations" resultType="top.supercoder.scplatform.coordination.domain.Coordination$Invitation">
+    select link.id,link.root_id,root.title as root_title,target.name as project_name,link.title,link.brief,link.created_at
+    from coordination_links link join issues root on root.id=link.root_id
+    join projects parent on parent.id=root.project_id join projects target on target.id=link.target_project_id
+    join project_members pm on pm.project_id=target.id and pm.user_id=#{userId}
+    join workspace_members wm on wm.workspace_id=target.workspace_id and wm.user_id=#{userId}
+    where target.workspace_id=#{workspaceId} and link.owner_id=#{userId} and link.state='PENDING'
+      and root.archived=false and root.status!='DONE' and parent.archived=false and target.archived=false
+    order by link.created_at desc limit 100
+  </select>
+  <select id="managers" resultType="top.supercoder.scplatform.coordination.domain.Coordination$Member">
+    select u.id,u.display_name from issues root join projects p on p.id=root.project_id
+    join project_members pm on pm.project_id=p.id join app_users u on u.id=pm.user_id
+    join workspace_members wm on wm.workspace_id=p.workspace_id and wm.user_id=u.id
+    where root.id=#{rootId} and p.archived=false and (pm.role='ADMIN' or
+      (u.id=coalesce(root.assignee_id,root.created_by) and exists (select 1 from issue_members im where im.root_issue_id=root.id and im.user_id=u.id)))
+    order by u.id
+  </select>
+  <select id="participants" resultType="top.supercoder.scplatform.coordination.domain.Coordination$Member">
+    select distinct u.id,u.display_name from coordination_links link
+    join projects p on p.id=link.target_project_id join issues child on child.id=link.child_id
+    join app_users u on u.id=link.owner_id join project_members pm on pm.project_id=p.id and pm.user_id=u.id
+    join workspace_members wm on wm.workspace_id=p.workspace_id and wm.user_id=u.id
+    join issue_members im on im.root_issue_id=child.id and im.user_id=u.id
+    where link.root_id=#{rootId} and link.state='ACCEPTED' and child.assignee_id=link.owner_id
+      and p.archived=false and child.archived=false order by u.id
+  </select>
+  <select id="countEligibleOwner" resultType="long">
+    select count(*) from projects p join project_members pm on pm.project_id=p.id and pm.user_id=#{link.ownerId}
+    join workspace_members wm on wm.workspace_id=p.workspace_id and wm.user_id=#{link.ownerId}
+    where p.id=#{link.targetProjectId} and p.archived=false
+      and (cast(#{link.childId} as varchar) is null or exists (select 1 from issues child join issue_members im on im.root_issue_id=child.id and im.user_id=#{link.ownerId}
+        where child.id=#{link.childId} and child.archived=false and child.assignee_id=#{link.ownerId}))
+  </select>
+  <select id="countChildReaders" resultType="long">
+    select count(*) from issues child join projects p on p.id=child.project_id
+    join project_members pm on pm.project_id=p.id and pm.user_id=#{userId}
+    join workspace_members wm on wm.workspace_id=p.workspace_id and wm.user_id=#{userId}
+    where child.id=#{childId} and child.archived=false and p.archived=false
+      and (pm.role='ADMIN' or exists(select 1 from issue_members im where im.root_issue_id=child.id and im.user_id=#{userId}))
+  </select>
+  <select id="events" resultType="top.supercoder.scplatform.coordination.domain.Coordination$Event">
+    select event.id,u.display_name as actor_name,event.detail,event.created_at from coordination_events event
+    join app_users u on u.id=event.actor_id where event.root_id=#{rootId}
+    <if test="before > 0">and event.id &lt; #{before}</if>
+    order by event.id desc limit 50
+  </select>
+  <insert id="event">
+    insert into coordination_events(root_id,actor_id,detail,created_at) values(#{rootId},#{actorId},#{detail},#{timestamp})
+  </insert>
+  <select id="notices" resultType="top.supercoder.scplatform.coordination.domain.Coordination$Notice">
+    select notice.id,notice.root_id,room.workspace_id,root.title,notice.detail,notice.created_at,notice.read_at,
+      notice.kind,notice.link_id,
+      case when <include refid="reader"/> then true else false end as can_open_room
+    from coordination_notices notice join coordination_rooms room on room.issue_id=notice.root_id
+    join issues root on root.id=room.issue_id join projects p on p.id=root.project_id
+    join workspace_members wm on wm.workspace_id=room.workspace_id and wm.user_id=#{userId}
+    where notice.user_id=#{userId} and notice.read_at is null and root.archived=false and p.archived=false
+    <if test="workspaceId != null">and room.workspace_id=#{workspaceId}</if>
+    and (<include refid="reader"/> or exists (select 1 from coordination_links link
+      join project_members pm on pm.project_id=link.target_project_id and pm.user_id=#{userId}
+      join projects target on target.id=link.target_project_id
+      where link.root_id=root.id and link.owner_id=#{userId} and link.state='PENDING' and target.archived=false))
+    order by notice.created_at desc,notice.id desc limit 50
+  </select>
+</mapper>

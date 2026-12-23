@@ -1,0 +1,211 @@
+.project-tasks-page.task-board-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 19px 24px 0;
+}
+.task-board-page > .project-tasks-heading {
+  margin-bottom: 14px;
+}
+.task-board-page > .project-task-controls {
+  flex-shrink: 0;
+  margin-bottom: 14px;
+}
+.task-view-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.task-view-switch > button {
+  padding: 5px 8px;
+  min-height: 29px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.task-view-switch > button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--ink);
+}
+.task-board {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  gap: 22px;
+  border-top: 1px solid var(--line);
+  overscroll-behavior-x: contain;
+  padding: 6px 0 22px;
+  scrollbar-width: thin;
+}
+.task-board-column {
+  flex: 1 0 248px;
+  min-width: 0;
+  max-width: 340px;
+}
+.task-board-column-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 3px;
+}
+.task-board-column-heading > svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.board-status-IN_PROGRESS > header > svg {
+  color: var(--accent);
+}
+.board-status-IN_REVIEW > header > svg {
+  color: var(--warning);
+}
+.board-status-DONE > header > svg {
+  color: var(--success);
+}
+.task-board-column-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.task-board-column-heading > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.task-board-column-heading > button {
+  margin-left: auto;
+  color: var(--muted);
+}
+.task-board-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.task-board-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  box-shadow: 0 2px 5px #0002;
+}
+.task-board-card:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--surface);
+}
+.task-board-card-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.task-board-context-label {
+  font-size: 10px;
+  color: var(--accent);
+}
+.task-board-card h3 {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+  margin: 0 0 2px;
+  overflow-wrap: anywhere;
+}
+.task-board-card-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.task-board-card-context > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.task-board-card-context svg {
+  flex-shrink: 0;
+}
+.task-board-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+}
+.task-board-owner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.task-board-owner > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-board-owner > .avatar {
+  width: 23px;
+  height: 23px;
+  font-size: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.task-board-card time {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.task-board-empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 28px 0;
+}
+.task-board-card-skeleton {
+  min-height: 140px;
+  margin-bottom: 10px;
+  gap: 17px;
+}
+@media (max-width: 680px) {
+  .project-tasks-page.task-board-page {
+    padding: 16px 14px 0;
+  }
+  .task-board {
+    gap: 14px;
+    scroll-snap-type: x proximity;
+  }
+  .task-board-column {
+    flex-basis: min(260px, 78vw);
+    scroll-snap-align: start;
+  }
+  .project-task-toolbar.toolbar:has(.task-view-switch) {
+    flex-wrap: wrap;
+  }
+  .project-task-toolbar:has(.task-view-switch) .search {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .task-view-switch {
+    margin-left: auto;
+  }
+}

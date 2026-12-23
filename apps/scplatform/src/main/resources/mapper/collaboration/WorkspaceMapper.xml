@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.collaboration.infrastructure.mapper.WorkspaceMapper">
+  <select id="findForUser" resultType="top.supercoder.scplatform.collaboration.domain.Collaboration$Workspace">
+    select w.id, w.name, w.created_by, w.created_at, m.role
+    from workspaces w join workspace_members m on m.workspace_id = w.id
+    where m.user_id = #{userId} order by w.created_at
+  </select>
+  <select id="findForMember" resultType="top.supercoder.scplatform.collaboration.domain.Collaboration$Workspace">
+    select w.id, w.name, w.created_by, w.created_at, m.role
+    from workspaces w join workspace_members m on m.workspace_id = w.id
+    where w.id = #{id} and m.user_id = #{userId}
+  </select>
+  <select id="lockById" resultType="string">
+    select id from workspaces where id = #{id} for update
+  </select>
+  <select id="findMembers" resultType="top.supercoder.scplatform.collaboration.domain.Collaboration$Member">
+    select u.id, u.email, u.display_name, m.role
+    from workspace_members m join app_users u on u.id = m.user_id
+    where m.workspace_id = #{workspaceId} order by u.display_name
+  </select>
+  <update id="updateMemberRole">
+    update workspace_members set role = #{role}
+    where workspace_id = #{workspaceId} and user_id = #{userId}
+  </update>
+  <insert id="insertMember">
+    insert into workspace_members(workspace_id, user_id, role)
+    values(#{workspaceId}, #{userId}, #{role})
+  </insert>
+  <delete id="deleteProjectMemberships">
+    delete from project_members where user_id = #{userId}
+    and project_id in (select id from projects where workspace_id = #{workspaceId})
+  </delete>
+  <delete id="deleteMember">
+    delete from workspace_members where workspace_id = #{workspaceId} and user_id = #{userId}
+  </delete>
+  <select id="countActiveAssignments" resultType="long">
+    select count(*) from issues i join projects p on p.id = i.project_id
+    where p.workspace_id = #{workspaceId} and i.assignee_id = #{userId}
+    and i.archived = false and i.status &lt;&gt; 'DONE' and p.archived = false
+  </select>
+  <select id="countSoleProjectAdminRoles" resultType="long">
+    select count(*) from projects p join project_members m on m.project_id = p.id
+    where p.workspace_id = #{workspaceId} and m.user_id = #{userId} and m.role = 'ADMIN'
+    and (select count(*) from project_members other where other.project_id = p.id and other.role = 'ADMIN') = 1
+  </select>
+</mapper>

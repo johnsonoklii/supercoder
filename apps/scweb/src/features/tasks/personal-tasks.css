@@ -1,0 +1,94 @@
+.personal-tasks-page > .compact-page-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px 14px;
+}
+.personal-task-board {
+  border-top: 0;
+  padding-top: 2px;
+}
+.personal-board-project {
+  margin-left: auto;
+  max-width: 125px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.personal-board-more {
+  width: 100%;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.personal-board-error {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.personal-board-error .error {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.personal-task-create-project {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 24px 0;
+}
+.personal-task-create > form {
+  padding: 20px 24px 24px;
+}
+.personal-task-create-project > span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.personal-task-create-project > button {
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.personal-task-project-picker {
+  display: grid;
+  gap: 8px;
+  padding: 18px 24px 24px;
+}
+.personal-task-project-picker > p {
+  margin: 0 0 8px;
+}
+.personal-task-project-picker > button {
+  justify-content: flex-start;
+  padding: 12px;
+}
+.personal-task-project-picker > button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.personal-task-project-picker > button > small {
+  margin-left: auto;
+  color: var(--muted);
+}
+@media (min-width: 761px) and (max-width: 1200px) {
+  .personal-tasks-page .compact-page-context,
+  .personal-tasks-page .compact-page-help {
+    display: none;
+  }
+  .personal-tasks-page .compact-page-header .search {
+    width: 135px;
+  }
+  .personal-tasks-page .compact-page-header select {
+    max-width: 110px;
+  }
+}
+@media (max-width: 760px) {
+  .personal-tasks-page > .compact-page-body {
+    padding: 0 14px 14px;
+  }
+  .personal-task-create-project {
+    padding-inline: 16px;
+  }
+}

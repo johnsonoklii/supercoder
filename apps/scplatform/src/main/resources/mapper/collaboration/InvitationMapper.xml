@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.supercoder.scplatform.collaboration.infrastructure.mapper.InvitationMapper">
+  <sql id="invitationProjection">
+    select i.id, i.workspace_id, w.name as workspace_name, i.email, i.token_hash,
+      i.created_by, i.expires_at, i.created_at, i.accepted_at, i.revoked
+    from invitations i join workspaces w on w.id = i.workspace_id
+  </sql>
+  <select id="findForWorkspace" resultType="top.supercoder.scplatform.collaboration.domain.Collaboration$Invitation">
+    <include refid="invitationProjection" />
+    where i.workspace_id = #{workspaceId} order by i.created_at desc
+  </select>
+  <select id="findPendingForEmail" resultType="top.supercoder.scplatform.collaboration.domain.Collaboration$Invitation">
+    <include refid="invitationProjection" />
+    where i.email = #{email} and i.revoked = false and i.accepted_at is null order by i.created_at desc
+  </select>
+  <select id="findDetails" resultType="top.supercoder.scplatform.collaboration.domain.Collaboration$Invitation">
+    <include refid="invitationProjection" /> where i.id = #{id}
+  </select>
+  <select id="findByTokenHash" resultType="top.supercoder.scplatform.collaboration.domain.Collaboration$Invitation">
+    <include refid="invitationProjection" /> where i.token_hash = #{hash}
+  </select>
+</mapper>

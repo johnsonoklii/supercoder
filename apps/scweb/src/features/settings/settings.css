@@ -1,0 +1,357 @@
+.settings-page > .compact-page-body {
+  padding: 10px 32px 32px;
+}
+.settings-content {
+  width: 100%;
+  max-width: 1000px;
+  margin-inline: auto;
+}
+.settings-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.settings-page .settings-tabs button {
+  border: 0;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--muted);
+  min-height: 28px;
+}
+.settings-page .settings-tabs button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--selected);
+}
+.settings-save-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.settings-save-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.settings-save-state.is-dirty {
+  color: var(--warning);
+}
+.settings-save-state.is-saved {
+  color: var(--success);
+}
+.settings-save-state > i {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.settings-section {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 36px;
+  padding: 27px 0;
+  border-bottom: 1px solid var(--line);
+}
+.settings-section:last-child {
+  border-bottom: 0;
+}
+.settings-form .settings-section:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.settings-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.settings-section-heading h2 > svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.settings-section-heading p {
+  margin: 9px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.settings-section-content {
+  min-width: 0;
+}
+.settings-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.settings-page .field {
+  margin: 0 0 17px;
+  gap: 7px;
+}
+.settings-page .field:last-child {
+  margin-bottom: 0;
+}
+.settings-page .field > label {
+  font-size: 13px;
+}
+.settings-page .field > small,
+.settings-field-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.settings-page .field input,
+.settings-page .field textarea {
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.settings-page .field input {
+  height: 39px;
+}
+.settings-page .field textarea {
+  min-height: 87px;
+}
+.settings-page .field input[readonly] {
+  color: var(--muted);
+  background: var(--canvas);
+  border-style: dashed;
+}
+.settings-project-key {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.settings-name-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 145px;
+  gap: 16px;
+  margin-bottom: 17px;
+}
+.settings-page .settings-name-row .field {
+  margin: 0;
+}
+.settings-repository-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 145px;
+  gap: 16px;
+}
+.settings-page .settings-repository-row .field {
+  margin: 0;
+}
+.settings-inline-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 12px 0 0;
+}
+.settings-inline-note > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.settings-archive-section .settings-section-heading h2 > svg {
+  color: var(--danger);
+}
+.settings-archive-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 17px 18px;
+  border: 1px solid color-mix(in srgb, var(--danger) 27%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--danger-bg) 24%, var(--canvas));
+}
+.settings-archive-card > div {
+  flex: 1;
+  min-width: 0;
+}
+.settings-archive-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.settings-archive-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 6px 0 9px;
+}
+.settings-archive-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.settings-archive-card a:hover {
+  color: var(--accent);
+}
+.settings-archive-card > button {
+  flex-shrink: 0;
+  font-size: 13px;
+  background: transparent;
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+.settings-history .settings-section {
+  grid-template-columns: 170px minmax(0, 1fr);
+}
+.settings-history .activity-feed {
+  padding: 0;
+  overflow: visible;
+}
+.settings-history .activity-item:first-child {
+  padding-top: 0;
+}
+.settings-history .activity-item:last-child {
+  border-bottom: 0;
+}
+.settings-workspace-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.settings-workspace-name > .field {
+  flex: 1;
+  min-width: 0;
+}
+.settings-workspace-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+.settings-field-note {
+  margin: 12px 0 0;
+  line-height: 1.8;
+}
+.settings-action-list {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.settings-action-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.settings-action-row:last-child {
+  border-bottom: 0;
+}
+.settings-action-row:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.settings-action-row > svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.settings-action-row > svg:last-child {
+  margin-left: auto;
+}
+.settings-action-row > span {
+  min-width: 0;
+}
+.settings-action-row strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.settings-action-row small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 1200px) {
+  .settings-save-state {
+    display: none;
+  }
+  .settings-section {
+    grid-template-columns: 145px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .settings-page > .compact-page-body {
+    padding-inline: 24px;
+  }
+  .settings-section,
+  .settings-history .settings-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-block: 23px;
+  }
+  .settings-section-heading p {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 760px) {
+  .settings-page > .compact-page-body {
+    padding: 0 18px 24px;
+  }
+  .settings-page .settings-tabs button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .settings-save-actions {
+    gap: 4px;
+  }
+  .settings-name-row,
+  .settings-repository-row {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 12px;
+  }
+  .settings-archive-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+  }
+  .settings-archive-card > button {
+    align-self: flex-start;
+  }
+}
+@media (max-width: 440px) {
+  .settings-page > .compact-page-body {
+    padding-inline: 14px;
+  }
+  .settings-repository-row,
+  .settings-name-row {
+    grid-template-columns: 1fr;
+  }
+  .settings-name-row .field + .field {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .settings-name-row .field + .field > small {
+    grid-column: 2;
+  }
+  .settings-page .compact-page-header h1 {
+    max-width: 92px;
+  }
+  .settings-action-row {
+    padding-inline: 12px;
+  }
+}
